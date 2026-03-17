@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLYDE by MATT-X</title>
+    <script src="https://cdn.jsdelivr.net"></script>
+    <style>
+        :root { --bg: #000; --accent: #fff; --card: #121212; --blue: #00f2ff; }
+        body { margin: 0; background: var(--bg); color: #fff; font-family: -apple-system, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+        .screen { display: none; flex-direction: column; align-items: center; justify-content: center; padding: 40px; height: 100%; box-sizing: border-box; }
+        .active { display: flex !important; }
+        h1 { font-size: 55px; font-weight: 800; letter-spacing: -3px; margin-bottom: 5px; }
+        .glass-card { background: var(--card); border-radius: 35px; padding: 30px; border: 1px solid #1a1a1a; width: 100%; max-width: 320px; text-align: center; }
+        input { background: #000; border: 1px solid #333; color: #fff; padding: 18px; border-radius: 15px; width: 100%; margin-bottom: 15px; text-align: center; font-size: 20px; outline: none; }
+        .btn-white { background: #fff; color: #000; border: none; padding: 20px; border-radius: 25px; font-weight: 800; width: 100%; cursor: pointer; transition: 0.2s; }
+        .btn-white:active { transform: scale(0.95); }
+        .speed { font-size: 110px; font-weight: 100; margin: 30px 0; color: var(--blue); text-shadow: 0 0 20px rgba(0, 242, 255, 0.3); }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1: LOGIN PIN 241013 -->
+    <div id="login-screen" class="screen active">
+        <h1>MATT-X</h1>
+        <p style="color:#444; margin-bottom:40px; letter-spacing: 2px;">SISTEMA CRIPTATO v34</p>
+        <div class="glass-card">
+            <input type="password" id="pin-field" placeholder="******" maxlength="6">
+            <button class="btn-white" onclick="verifyPin()">SBLOCCA SISTEMI</button>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: DASHBOARD CON AUTOPILOT AI -->
+    <div id="dash-screen" class="screen">
+        <div style="width:100%; display:flex; justify-content:space-between; font-size:12px; color:#444;">
+            <span>G-FORCE 25</span>
+            <span style="color:var(--blue)">AUTOPILOT AI READY</span>
+        </div>
+        
+        <div class="speed" id="sp">0</div>
+        <p style="letter-spacing:10px; color:#222; font-weight:bold; margin-top:-40px;">KM/H</p>
+        
+        <div class="glass-card" style="text-align: left;">
+            <div style="font-size:10px; color:#555; margin-bottom:10px;">AI NAVIGATOR / GPS</div>
+            <input type="text" id="dest" placeholder="INDIRIZZO DESTINAZIONE" style="font-size:14px; text-align:left;">
+            <button class="btn-white" style="background:var(--blue); color:#000;" onclick="startAI()">START AI PILOT</button>
+        </div>
+    </div>
+
+    <script>
+        // DATI REALI DAL TUO SUPABASE (Screenshot API Keys)
+        const supabaseUrl = 'https://jujfuuwprjjuclwrjaaa.supabase.co'; 
+        const supabaseKey = 'sb_publishable_q0bUql3ePj2YWgA3siGyxQ_C28C7WFq'; // Clicca "Copy" sul tasto nello screenshot!
+        const supabase = supabase.createClient(supabaseUrl, supabaseKey);
+
+        async function verifyPin() {
+            const pinVal = document.getElementById('pin-field').value;
+            
+            // Cerca il record nella tua tabella 'utente'
+            const { data, error } = await supabase
+                .from('utente')
+                .select('*')
+                .eq('codice_pin', pinVal)
+                .maybeSingle();
+
+            if (data) {
+                console.log("PIN Corretto! Accesso autorizzato per Matteo.");
+                document.getElementById('login-screen').classList.remove('active');
+                document.getElementById('dash-screen').classList.add('active');
+                // Salva il log dell'ingresso su Supabase
+                await supabase.from('security_logs').insert([{ event: 'SUCCESS_LOGIN', user: 'Matteo' }]);
+            } else {
+                alert("PIN 241013 NON RICONOSCIUTO");
+                document.getElementById('pin-field').value = "";
+                await supabase.from('security_logs').insert([{ event: 'FAILED_PIN', tried: pinVal }]);
+            }
+        }
+
+        function startAI() {
+            const addr = document.getElementById('dest').value;
+            if(!addr) return alert("Inserisci un indirizzo per l'Autopilot!");
+            alert("AI MATT-X: Navigazione avviata verso " + addr.toUpperCase());
+            // Qui l'AI inizia a dare comandi all'Arduino via Bluetooth
+        }
+    </script>
+</body>
+</html>
